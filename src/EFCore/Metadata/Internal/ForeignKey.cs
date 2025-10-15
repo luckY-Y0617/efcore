@@ -82,6 +82,9 @@ public class ForeignKey : ConventionAnnotatable, IMutableForeignKey, IConvention
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     ForeignKey所引用的其他EntityType的Properties
+    /// </remarks>
     public virtual IReadOnlyList<Property> Properties { get; private set; }
 
     /// <summary>
@@ -90,6 +93,9 @@ public class ForeignKey : ConventionAnnotatable, IMutableForeignKey, IConvention
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     所属EntityTpe的主键Key
+    /// </remarks>
     public virtual Key PrincipalKey { get; private set; }
 
     /// <summary>
@@ -98,6 +104,9 @@ public class ForeignKey : ConventionAnnotatable, IMutableForeignKey, IConvention
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     声明外键的实体类型
+    /// </remarks>
     public virtual EntityType DeclaringEntityType { get; }
 
     /// <summary>
@@ -106,6 +115,9 @@ public class ForeignKey : ConventionAnnotatable, IMutableForeignKey, IConvention
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     被外键引用的实体类型
+    /// </remarks>
     public virtual EntityType PrincipalEntityType { get; }
 
     /// <summary>

@@ -1166,6 +1166,9 @@ public class DbContext :
         return entry;
     }
 
+    /// <summary>
+    /// 获取实体条目而不触发变更检测，避免自动变更检测的性能开销
+    /// </summary>
     private EntityEntry<TEntity> EntryWithoutDetectChanges<TEntity>(TEntity entity)
         where TEntity : class
         => new(DbContextDependencies.StateManager.GetOrCreateEntry(entity));
@@ -1256,6 +1259,7 @@ public class DbContext :
     /// <returns>
     ///     The <see cref="EntityEntry{TEntity}" /> for the entity. The entry provides
     ///     access to change tracking information and operations for the entity.
+    ///     这个条目提供了实体的信息追踪和后续操作途径
     /// </returns>
     public virtual EntityEntry<TEntity> Add<TEntity>(TEntity entity)
         where TEntity : class
@@ -1315,10 +1319,12 @@ public class DbContext :
     ///     Begins tracking the given entity and entries reachable from the given entity using
     ///     the <see cref="EntityState.Unchanged" /> state by default, but see below for cases
     ///     when a different state will be used.
+    ///     默认使用EntityState.Unchanged状态开始跟踪跟定的实体和给定实体可访问的条目
     /// </summary>
     /// <remarks>
     ///     <para>
     ///         Generally, no database interaction will be performed until <see cref="SaveChanges()" /> is called.
+    ///         通常在SaveChanges调用之前不会有数据库交互
     ///     </para>
     ///     <para>
     ///         A recursive search of the navigation properties will be performed to find reachable entities
@@ -1335,6 +1341,8 @@ public class DbContext :
     ///     </para>
     ///     <para>
     ///         For entity types without generated keys, the state set is always <see cref="EntityState.Unchanged" />.
+    ///         对于那些没有数据库生成主键（generated keys）的实体类型，EF 在跟踪它们时，会始终将状态设为 EntityState.Unchanged。
+    ///         因为主键不是生成的，EF 认为这些实体已经存在于数据库中
     ///     </para>
     ///     <para>
     ///         Use <see cref="EntityEntry.State" /> to set the state of only a single entity.
@@ -1353,7 +1361,7 @@ public class DbContext :
         where TEntity : class
     {
         CheckDisposed();
-
+        Console.WriteLine(nameof(entity));
         return SetEntityState(Check.NotNull(entity, nameof(entity)), EntityState.Unchanged);
     }
 

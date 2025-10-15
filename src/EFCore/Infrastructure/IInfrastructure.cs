@@ -12,6 +12,9 @@ namespace Microsoft.EntityFrameworkCore.Infrastructure;
 ///         This interface is typically used by database providers (and other extensions). It is generally
 ///         not used in application code.
 ///     </para>
+///     <para>
+///         “基础设施暴露接口（Infrastructure Exposure Pattern）” 的设计思想，能够让框架能够访问对象内部的底层实现，而不必暴露在公共 API 上。
+///     </para>
 /// </summary>
 /// <remarks>
 ///     See <see href="https://aka.ms/efcore-docs-providers">Implementation of database providers and extensions</see>

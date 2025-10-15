@@ -11,6 +11,9 @@ namespace Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 ///     any release. You should only use it directly in your code with extreme caution and knowing that
 ///     doing so can result in application failures when updating to a new Entity Framework Core release.
 /// </summary>
+/// <remarks>
+///     根据entity找entry
+/// </remarks>
 public class EntityReferenceMap
 {
     private readonly bool _hasSubMap;
@@ -27,6 +30,11 @@ public class EntityReferenceMap
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     对于共享类型实体（Shared-type entity）或复杂导航属性，EF Core 需要在主映射之外再维护一个内部嵌套映射表。
+    ///     _sharedTypeReferenceMap 就是这个“子映射”的具体字典,注意到_sharedTypeReferenceMap是根据EnityType
+    ///     找到EntityReferenceMap（子映射）
+    /// </remarks>
     public EntityReferenceMap(bool hasSubMap)
         => _hasSubMap = hasSubMap;
 
@@ -42,6 +50,8 @@ public class EntityReferenceMap
         EntityState? oldState)
     {
         var entityType = entry.EntityType;
+        // 如果当前映射表支持子映射且该实体类型属于共享 CLR 类型，
+        // 则在引用跟踪（reference map）中需要额外逻辑区分不同的 EntityType 实例。
         if (_hasSubMap
             && entityType.HasSharedClrType)
         {
@@ -57,6 +67,7 @@ public class EntityReferenceMap
         }
         else
         {
+            // 拿到这个实体的具体值
             var mapKey = entry.Entity;
 
             if (oldState.HasValue)
@@ -101,6 +112,23 @@ public class EntityReferenceMap
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     尝试根据给定实体（及可选的实体类型）获取唯一的 InternalEntityEntry。
+    /// </remarks>
+    /// <param name="entity">
+    ///     要查找的实体对象实例（按引用匹配）
+    /// </param>
+    /// <param name="entityType">
+    ///     可选的期望实体类型；用于限定/加速查找。为 null 时将依据运行时类型与可赋值关系在子映射中搜索。
+    /// </param>
+    /// <param name="entry">
+    ///     输出参数：若找到唯一匹配，则为对应的 InternalEntityEntry；
+    ///     标注 [NotNullWhen(true)] 表示当返回值为 true 时该参数不为 null。
+    /// </param>
+    /// <param name="throwOnNonUniqueness">
+    ///     当存在多个候选匹配时的处理方式：true 抛出 InvalidOperationException；
+    ///     false 不抛异常，返回 false，且将 entry 设为 null。
+    /// </param>
     public virtual bool TryGet(
         object entity,
         IEntityType? entityType,

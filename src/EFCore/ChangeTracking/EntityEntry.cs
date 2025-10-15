@@ -111,6 +111,9 @@ public class EntityEntry : IInfrastructure<InternalEntityEntry>
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     通过显式接口实现 (Explicit Interface Implementation)实现对外隐藏,返回InternalEntityEntry实例对象
+    /// </remarks>
     [EntityFrameworkInternal]
     InternalEntityEntry IInfrastructure<InternalEntityEntry>.Instance
         => InternalEntry;

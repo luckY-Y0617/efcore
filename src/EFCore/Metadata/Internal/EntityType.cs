@@ -17,6 +17,9 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
 {
     internal const string DynamicProxyGenAssemblyName = "DynamicProxyGenAssembly2";
 
+    /// <summary>
+    /// 存储以当前EntityType为DeclaringEntityType的外键
+    /// </summary>
     private readonly SortedSet<ForeignKey> _foreignKeys
         = new(ForeignKeyComparer.Instance);
 
@@ -35,6 +38,9 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
     private readonly SortedDictionary<string, Index> _namedIndexes
         = new(StringComparer.Ordinal);
 
+    /// 按属性列表存储当前实体类型中声明的所有键（Key）。
+    /// 使用 <see cref="PropertyListComparer"/> 进行结构化比较，
+    /// 保证属性顺序与内容相同的属性列表被视为同一个键。
     private readonly SortedDictionary<IReadOnlyList<IReadOnlyProperty>, Key> _keys
         = new(PropertyListComparer.Instance);
 
@@ -43,6 +49,9 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
 
     private List<object>? _data;
     private Key? _primaryKey;
+    /// <summary>
+    /// IsKeyless 用来把实体类型标记为“无主键”。一旦为 true，EFCore不会也不允许为该实体配置主键。
+    /// </summary>
     private bool? _isKeyless;
     private bool _isOwned;
     private InternalEntityTypeBuilder? _builder;
@@ -563,6 +572,11 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     派生类型禁止设置主键（必须在根类型上）
+    ///     若指定属性不存在对应 Key，先通过 AddKey 建一个，再标记为主键
+    ///     会在每个属性上同步 property.PrimaryKey 标记，并触发约定系统 OnPrimaryKeyChanged
+    /// </remarks>
     public virtual Key? SetPrimaryKey(
         IReadOnlyList<Property>? properties,
         ConfigurationSource configurationSource)
@@ -575,6 +589,7 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
             throw new InvalidOperationException(CoreStrings.DerivedEntityTypeKey(DisplayName(), GetRootType().DisplayName()));
         }
 
+        // 无主键，保持null
         var oldPrimaryKey = _primaryKey;
         if (oldPrimaryKey == null && (properties is null || properties.Count == 0))
         {
@@ -590,7 +605,7 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
             {
                 UpdatePrimaryKeyConfigurationSource(configurationSource);
                 newKey.UpdateConfigurationSource(configurationSource);
-                return newKey;
+                return newKey;  // 与原主键相同，提升配置源后返回
             }
 
             newKey ??= AddKey(properties, configurationSource);
@@ -643,6 +658,9 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     查找父级EntityType的PrimaryKey,一直找到最顶层
+    /// </remarks>
     public virtual Key? FindPrimaryKey()
         => BaseType?.FindPrimaryKey() ?? _primaryKey;
 
@@ -717,8 +735,9 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
     {
         Check.NotEmpty(properties, nameof(properties));
         Check.HasNoNulls(properties, nameof(properties));
-        EnsureMutable();
+        EnsureMutable();    //判断是不是ReadOnly，如果是则报错
 
+        // BaseType不为Null说明这不是RootType
         if (BaseType != null)
         {
             throw new InvalidOperationException(CoreStrings.DerivedEntityTypeKey(DisplayName(), BaseType.DisplayName()));
@@ -732,6 +751,7 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
         for (var i = 0; i < properties.Count; i++)
         {
             var property = properties[i];
+            // 不允许重复property
             for (var j = i + 1; j < properties.Count; j++)
             {
                 if (property == properties[j])
@@ -740,18 +760,21 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
                 }
             }
 
+            // 不允许EntityType中没有声明过该property
             if (FindProperty(property.Name) != property
                 || !property.IsInModel)
             {
                 throw new InvalidOperationException(CoreStrings.KeyPropertiesWrongEntity(properties.Format(), DisplayName()));
             }
 
+            // 代表key的property不可为null
             if (property.IsNullable)
             {
                 throw new InvalidOperationException(CoreStrings.NullableKey(DisplayName(), property.Name));
             }
         }
 
+        // key不允许已存在
         var key = FindKey(properties);
         if (key != null)
         {
@@ -775,6 +798,7 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
             }
         }
 
+        // 添加键时，EF Core 需要运行所有注册的 IKeyAddedConvention 约定
         return (Key?)Model.ConventionDispatcher.OnKeyAdded(key.Builder)?.Metadata;
     }
 
@@ -1385,6 +1409,9 @@ public class EntityType : TypeBase, IMutableEntityType, IConventionEntityType, I
     public virtual IEnumerable<ForeignKey> GetDeclaredReferencingForeignKeys()
         => _declaredReferencingForeignKeys ?? Enumerable.Empty<ForeignKey>();
 
+    /// <summary>
+    /// 存储以当前EntityType为PrincipalEntityType的外键
+    /// </summary>
     private SortedSet<ForeignKey>? _declaredReferencingForeignKeys;
 
     #endregion

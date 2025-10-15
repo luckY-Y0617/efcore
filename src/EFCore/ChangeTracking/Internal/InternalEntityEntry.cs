@@ -121,6 +121,9 @@ public sealed partial class InternalEntityEntry : IUpdateEntry
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     用来接收该条记录实体的实际值
+    /// </remarks>
     public object Entity { get; }
 
     /// <summary>
@@ -469,6 +472,9 @@ public sealed partial class InternalEntityEntry : IUpdateEntry
         }
     }
 
+    /// <summary>
+    /// 通知 EF Core 内部：这个实体的状态即将发生变化
+    /// </summary>
     private void FireStateChanging(EntityState newState)
     {
         if (EntityState != EntityState.Detached)

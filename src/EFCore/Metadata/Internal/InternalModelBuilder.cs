@@ -52,6 +52,12 @@ public class InternalModelBuilder : AnnotatableBuilder<Model, InternalModelBuild
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <param name="type">要添加到模型中的实体类型。此类型将被标记为动态访问，确保AOT编译时保留必要的成员。</param>
+    /// <param name="configurationSource">配置来源，指定此实体类型的配置是通过显式调用、数据注解还是约定来设置的。</param>
+    /// <param name="shouldBeOwned">指定此实体类型是否应该被标记为拥有的实体类型。如果为true，表示这是一个值对象，不能独立存在；如果为null，表示使用默认行为。</param>
+    /// <returns>
+    ///     返回 InternalEntityTypeBuilder?，用于进一步配置实体类型。
+    /// </returns>
     public virtual InternalEntityTypeBuilder? Entity(
         [DynamicallyAccessedMembers(IEntityType.DynamicallyAccessedMemberTypes)] Type type,
         ConfigurationSource configurationSource,
@@ -64,6 +70,20 @@ public class InternalModelBuilder : AnnotatableBuilder<Model, InternalModelBuild
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     此方法用于为已存在的实体类型创建一个拥有的动态实体类型。
+    ///     动态实体类型没有对应的C#类，只通过名称来定义，适用于运行时动态创建表结构的场景。
+    ///     通过指定拥有者实体类型和导航属性名称，建立拥有关系，确保新创建的实体类型被正确标记为拥有的实体。
+    ///     这种方法特别适用于多租户系统、动态报表或配置驱动的应用场景。
+    /// </remarks>
+    /// <param name="name">要创建的实体类型名称。此名称将用于标识动态创建的实体类型，没有对应的CLR类型。</param>
+    /// <param name="definingNavigationName">定义导航属性名称，用于标识此实体类型在拥有者中的导航属性名称。例如："HomeAddress"、"WorkAddress"等。</param>
+    /// <param name="definingEntityType">定义实体类型，即拥有此实体类型的实体类型。此参数指定了拥有关系的拥有者。</param>
+    /// <param name="configurationSource">配置来源，指定此实体类型的配置是通过显式调用、数据注解还是约定来设置的。影响配置的优先级和覆盖规则。</param>
+    /// <returns>
+    ///     返回 InternalEntityTypeBuilder?，用于进一步配置实体类型。如果创建失败则返回null。
+    ///     返回的构建器可用于配置属性、关系、索引等实体类型的详细信息。
+    /// </returns>
     public virtual InternalEntityTypeBuilder? Entity(
         string name,
         string definingNavigationName,
@@ -77,6 +97,23 @@ public class InternalModelBuilder : AnnotatableBuilder<Model, InternalModelBuild
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     此方法用于为已存在的实体类型创建一个拥有的实体类型，该实体类型有对应的CLR类型。
+    ///     通过指定拥有者实体类型和导航属性名称，建立拥有关系，确保新创建的实体类型被正确标记为拥有的实体。
+    ///     与按名称定义的方法不同，此方法需要传入具体的CLR类型，适用于有明确业务模型的场景。
+    ///     这种方法特别适用于复杂对象值类型、地址信息、配置信息等需要类型安全的拥有关系场景。
+    /// </remarks>
+    /// <param name="type">要创建的实体类型对应的CLR类型。此类型必须有对应的C#类定义，不能为null。</param>
+    /// <param name="definingNavigationName">
+    /// 拥有关系标识符名称，用于标识此实体类型在拥有者中的拥有关系。例如："HomeAddress"、"WorkAddress"、"BillingInfo"等。
+    /// 此名称用于区分同一个类型被多个实体拥有的不同关系，并影响生成表名（如：Users_HomeAddress、Users_WorkAddress）。
+    /// </param>
+    /// <param name="definingEntityType">定义实体类型，即拥有此实体类型的实体类型。此参数指定了拥有关系的拥有者。</param>
+    /// <param name="configurationSource">配置来源，指定此实体类型的配置是通过显式调用、数据注解还是约定来设置的。影响配置的优先级和覆盖规则。</param>
+    /// <returns>
+    ///     返回 InternalEntityTypeBuilder?，用于进一步配置实体类型。如果创建失败则返回null。
+    ///     返回的构建器可用于配置属性、关系、索引等实体类型的详细信息。
+    /// </returns>
     public virtual InternalEntityTypeBuilder? Entity(
         [DynamicallyAccessedMembers(IEntityType.DynamicallyAccessedMemberTypes)] Type type,
         string definingNavigationName,
@@ -276,6 +313,9 @@ public class InternalModelBuilder : AnnotatableBuilder<Model, InternalModelBuild
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     检查是否可以创建或配置指定的实体类型，避免配置冲突和错误。
+    /// </remarks>
     public virtual bool CanHaveEntity(
         in TypeIdentity type,
         ConfigurationSource configurationSource,
@@ -284,7 +324,7 @@ public class InternalModelBuilder : AnnotatableBuilder<Model, InternalModelBuild
     {
         if (IsIgnored(type, configurationSource))
         {
-            return false;
+            return false;   // 如果类型被忽略，不能创建
         }
 
         if (type.Type != null

@@ -15,8 +15,14 @@ namespace Microsoft.EntityFrameworkCore.Infrastructure;
 ///     </para>
 /// </summary>
 /// <remarks>
+///     <para>
 ///     See <see href="https://aka.ms/efcore-docs-providers">Implementation of database providers and extensions</see>
 ///     for more information and examples.
+///     </para>
+///     <para>
+///         AnnotatableBuilder&lt;TMetadata, TModelBuilder&gt; 是 EF Core 所有元数据建造器（EntityTypeBuilder、PropertyBuilder 等）的 抽象父类，
+///         负责保存“当前元数据对象（Metadata）”与“模型构建上下文（ModelBuilder）”，并让这些 Builder 能统一参与 Convention 系统（即约定触发、注解处理）。
+///     </para>
 /// </remarks>
 [DebuggerDisplay("Builder {" + nameof(Metadata) + ",nq}")]
 public abstract class AnnotatableBuilder<TMetadata, TModelBuilder> : IConventionAnnotatableBuilder
@@ -34,11 +40,13 @@ public abstract class AnnotatableBuilder<TMetadata, TModelBuilder> : IConvention
 
     /// <summary>
     ///     Gets the item being configured.
+    ///     当前正在配置的“元数据对象”。
     /// </summary>
     public virtual TMetadata Metadata { get; }
 
     /// <summary>
     ///     Gets the model builder.
+    ///     整个模型构建的根上下文。它提供对模型级别约定 (ConventionDispatcher) 与构建器 (Model) 的访问。
     /// </summary>
     public virtual TModelBuilder ModelBuilder { get; }
 

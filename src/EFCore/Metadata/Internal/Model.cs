@@ -84,6 +84,26 @@ public class Model : ConventionAnnotatable, IMutableModel, IConventionModel, IRu
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         EF Core 的一切模型变更（无论用户手动还是系统自动）都必须走统一的 Convention 调度管线。
+    ///         这就确保了：所有变化都能被其他约定感知；模型始终保持一致；插件或第三方 Convention 扩展点可以可靠工作。
+    ///     </para>
+    ///     <para>
+    ///         ConventionDispatcher 负责将某个事件或动作分发（dispatch）给所有感兴趣的处理者（handlers）。
+    ///         EF Core 的模型是通过两种方式构建的：用户显式配置（Fluent API / DataAnnotation）；
+    ///         框架内部"约定（Convention）"自动推导。
+    ///     </para>
+    ///     <para>
+    ///         例如：你声明了 Id 属性，约定自动认为它是主键；你声明了一个导航属性，约定自动推断外键。
+    ///         这些自动推断的逻辑都是约定（Convention），而 ConventionDispatcher 的职责，
+    ///         就是在模型变化时把这些"事件"广播给所有已注册的约定类。
+    ///     </para>
+    ///     <para>
+    ///         约定的执行顺序很重要：某些约定必须在其他约定之前执行，以确保模型的一致性。
+    ///         例如：主键约定必须在索引约定之前执行，因为索引约定需要知道哪些属性是主键。
+    ///     </para>
+    /// </remarks>
     public virtual ConventionDispatcher ConventionDispatcher
     {
         [DebuggerStepThrough]
@@ -904,6 +924,10 @@ public class Model : ConventionAnnotatable, IMutableModel, IConventionModel, IRu
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     共享类型实体（Shared-type entity）是指多个实体共享同一个 CLR 类型，
+    ///     通常用于无固定实体类的映射场景。例如，多个系统配置实体可共享 CLR 类型：<c>Dictionary&lt;string, object&gt;</c>。
+    /// </remarks>
     public virtual bool IsShared([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type type)
         => FindIsSharedConfigurationSource(type) != null
             || Configuration?.GetConfigurationType(type) == TypeConfigurationType.SharedTypeEntityType;

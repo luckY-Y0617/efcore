@@ -15,6 +15,9 @@ namespace Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 /// </summary>
 public class StateManager : IStateManager
 {
+    /// <summary>
+    /// 包含各种实体条目<see cref="InternalEntityEntry"/>根据状态分类后的Dictionary
+    /// </summary>
     private readonly EntityReferenceMap _entityReferenceMap = new(hasSubMap: true);
 
     private Dictionary<object, IList<Tuple<INavigationBase, InternalEntityEntry>>>? _referencedUntrackedEntities;

@@ -11,6 +11,11 @@ namespace Microsoft.EntityFrameworkCore.Metadata.Internal;
 ///     any release. You should only use it directly in your code with extreme caution and knowing that
 ///     doing so can result in application failures when updating to a new Entity Framework Core release.
 /// </summary>
+/// <remarks>
+///     类型标识符
+///     用于标识实体类型的结构体，支持基于CLR类型和基于名称的两种标识方式。
+///     基于CLR类型适用于有对应C#类的实体，基于名称适用于动态创建的实体类型。
+/// </remarks>
 [DebuggerDisplay("{DebuggerDisplay(),nq}")]
 public readonly struct TypeIdentity : IEquatable<TypeIdentity>
 {
@@ -20,6 +25,7 @@ public readonly struct TypeIdentity : IEquatable<TypeIdentity>
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+
     [DebuggerStepThrough]
     public TypeIdentity(string name)
     {

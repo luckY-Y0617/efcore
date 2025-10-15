@@ -845,7 +845,13 @@ namespace Microsoft.EntityFrameworkCore.Diagnostics
                 derivedType, rootType);
 
         /// <summary>
-        ///     A key cannot be configured on '{derivedType}' because it is a derived type. The key must be configured on the root type '{rootType}'. If you did not intend for '{rootType}' to be included in the model, ensure that it is not referenced by a DbSet property on your context, referenced in a configuration call to ModelBuilder, or referenced from a navigation on a type that is included in the model.
+        ///     A key cannot be configured on '{derivedType}' because it is a derived type. The key must be configured
+        ///     on the root type '{rootType}'. If you did not intend for '{rootType}' to be included in the model, ensure
+        ///     that it is not referenced by a DbSet property on your context, referenced in a configuration call to
+        ///     ModelBuilder, or referenced from a navigation on a type that is included in the model.
+        ///     key不能在派生类上设置，必须在根类上设置。如果你不打算让rootType包含到模型中，它不能出现在 DbContext的DbSet<T>属性里，
+        ///     不能在OnModelCreating(ModelBuilder)的配置代码里被显式引用modelBuilder.Entity<RootType>()，也不能被模型中其
+        ///     他实体的导航属性引用到
         /// </summary>
         public static string DerivedEntityTypeKey(object? derivedType, object? rootType)
             => string.Format(
@@ -1155,7 +1161,7 @@ namespace Microsoft.EntityFrameworkCore.Diagnostics
                 entityType, property, expectedType, actualType);
 
         /// <summary>
-        ///     The methods '{methodName}' and '{asyncMethodName}' are not supported by the current database provider. Please contact the publisher of the database provider for more information. 
+        ///     The methods '{methodName}' and '{asyncMethodName}' are not supported by the current database provider. Please contact the publisher of the database provider for more information.
         /// </summary>
         public static string ExecuteQueriesNotSupported(object? methodName, object? asyncMethodName)
             => string.Format(
@@ -1760,7 +1766,9 @@ namespace Microsoft.EntityFrameworkCore.Diagnostics
                 keyProperties, entityType);
 
         /// <summary>
-        ///     The specified key properties {keyProperties} are not declared on the entity type '{entityType}'. Ensure key properties are declared on the target entity type.
+        ///     The specified key properties {keyProperties} are not declared on the entity type '{entityType}'.
+        ///     Ensure key properties are declared on the target entity type.
+        ///     指定的key属性没有在entity type中声明
         /// </summary>
         public static string KeyPropertiesWrongEntity(object? keyProperties, object? entityType)
             => string.Format(
@@ -1868,7 +1876,9 @@ namespace Microsoft.EntityFrameworkCore.Diagnostics
             => GetString("ModelReadOnly");
 
         /// <summary>
-        ///     The filters '{filter1}' and '{filter2}' have both been configured on the same included navigation. Only one unique filter per navigation is allowed. For more information on including related data, see https://go.microsoft.com/fwlink/?LinkID=746393.
+        ///     The filters '{filter1}' and '{filter2}' have both been configured on the same included navigation.
+        ///     Only one unique filter per navigation is allowed. For more information on including related data,
+        ///     see https://go.microsoft.com/fwlink/?LinkID=746393.
         /// </summary>
         public static string MultipleFilteredIncludesOnSameNavigation(object? filter1, object? filter2)
             => string.Format(
@@ -2304,7 +2314,9 @@ namespace Microsoft.EntityFrameworkCore.Diagnostics
                 property, entityType, propertyType);
 
         /// <summary>
-        ///     A key on entity type '{entityType}' cannot contain the property '{property}' because it is nullable/optional. All properties on which a key is declared must be marked as non-nullable/required.
+        ///     A key on entity type '{entityType}' cannot contain the property '{property}' because it is nullable/optional.
+        ///     All properties on which a key is declared must be marked as non-nullable/required.
+        ///     所有key不能是可为null或可选的
         /// </summary>
         public static string NullableKey(object? entityType, object? property)
             => string.Format(

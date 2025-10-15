@@ -1466,6 +1466,9 @@ public class Property : PropertyBase, IMutableProperty, IConventionProperty, IPr
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <remarks>
+    ///     双向引用维护，用来记录该Property参与了哪些Key，一个属性可以同时参与多个键（主键、候选键、外键等），所以用列表存储。
+    /// </remarks>
     public virtual List<Key>? Keys { get; set; }
 
     /// <summary>

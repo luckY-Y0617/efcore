@@ -18,6 +18,7 @@ public class ChangeTrackerTest
     [InlineData(1, 0)]
     [InlineData(0, 1)]
     [InlineData(1, 1)]
+    // 验证：先添加依赖实体，再添加主实体时，EF Core能正确处理识别关系
     public void Can_Add_with_identifying_relationships_dependent_first(int principalKeyValue, int dependentKeyValue)
     {
         using var context = new EarlyLearningCenter();
@@ -50,6 +51,7 @@ public class ChangeTrackerTest
     [InlineData(1, 0)]
     [InlineData(0, 1)]
     [InlineData(1, 1)]
+    // 验证：先添加主实体，再添加依赖实体时，EF Core能正确处理识别关系
     public void Can_Add_with_identifying_relationships_principal_first(int principalKeyValue, int dependentKeyValue)
     {
         using var context = new EarlyLearningCenter();
@@ -78,6 +80,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：先附加依赖实体时，EF Core能正确设置实体状态
     public void Can_Attach_with_identifying_relationships_dependent_first()
     {
         using var context = new EarlyLearningCenter();
@@ -102,22 +105,27 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：当主实体主键已设置时，附加依赖实体的状态处理
     public void Can_Attach_with_identifying_relationships_dependent_first_with_principal_keys_set()
     {
         using var context = new EarlyLearningCenter();
 
+        //Generated-Generated主实体和依赖实体的主键都设置为自动生成(ValueGeneratedOnAdd)
         var added1 = context.Attach(new DependentGG { PrincipalGG = new PrincipalGG { Id = 1 } }).Entity;
         Assert.Equal(EntityState.Added, context.Entry(added1).State);
         Assert.Equal(EntityState.Unchanged, context.Entry(added1.PrincipalGG!).State);
 
+        //Never-Generated主实体的主键设置为不自动生成(ValueGeneratedNever)，依赖实体的主键使用自定义值生成器(DummyValueGenerator)
         var added2 = context.Attach(new DependentNG { PrincipalNG = new PrincipalNG { Id = 1 } }).Entity;
         Assert.Equal(EntityState.Added, context.Entry(added2).State);
         Assert.Equal(EntityState.Unchanged, context.Entry(added2.PrincipalNG!).State);
 
+        //Never-Never主实体和依赖实体的主键都设置为不自动生成
         var added3 = context.Attach(new DependentNN { PrincipalNN = new PrincipalNN { Id = 1 } }).Entity;
         Assert.Equal(EntityState.Unchanged, context.Entry(added3).State);
         Assert.Equal(EntityState.Unchanged, context.Entry(added3.PrincipalNN!).State);
 
+        //Generated-Never主实体的主键设置为自动生成 (ValueGeneratedOnAdd)，依赖实体的主键设置为不自动生成 (ValueGeneratedNever)
         var added4 = context.Attach(new DependentGN { PrincipalGN = new PrincipalGN { Id = 1 } }).Entity;
         Assert.Equal(EntityState.Added, context.Entry(added4).State);
         Assert.Equal(EntityState.Unchanged, context.Entry(added4.PrincipalGN!).State);
@@ -126,6 +134,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：当依赖实体主键已设置时，附加依赖实体的状态处理
     public void Can_Attach_with_identifying_relationships_dependent_first_with_dependent_keys_set()
     {
         using var context = new EarlyLearningCenter();
@@ -150,6 +159,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：当主实体和依赖实体主键都已设置时，附加依赖实体的状态处理
     public void Can_Attach_with_identifying_relationships_dependent_first_with_all_keys_set()
     {
         using var context = new EarlyLearningCenter();
@@ -174,6 +184,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：先附加主实体时，EF Core能正确设置实体状态
     public void Can_Attach_with_identifying_relationships_principal_first()
     {
         using var context = new EarlyLearningCenter();
@@ -198,6 +209,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：当主实体主键已设置时，先附加主实体的状态处理
     public void Can_Attach_with_identifying_relationships_principal_first_with_principal_keys_set()
     {
         using var context = new EarlyLearningCenter();
@@ -222,6 +234,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：当依赖实体主键已设置时，先附加主实体的状态处理
     public void Can_Attach_with_identifying_relationships_principal_first_with_dependent_keys_set()
     {
         using var context = new EarlyLearningCenter();
@@ -246,6 +259,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：当主实体和依赖实体主键都已设置时，先附加主实体的状态处理
     public void Can_Attach_with_identifying_relationships_principal_first_with_all_keys_set()
     {
         using var context = new EarlyLearningCenter();
@@ -270,6 +284,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：ChangeTracker.Clear()方法能正确清除所有跟踪的实体
     public void Change_tracker_can_be_cleared()
     {
         Seed();
@@ -307,6 +322,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：为主实体生成的键值不会自动保存，需要显式处理
     public async Task Keys_generated_on_behalf_of_a_principal_are_not_saved(bool async)
     {
         using var context = new WeakHerosContext();
@@ -334,6 +350,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：没有所有者的拥有实体不能保存
     public async Task Attached_owned_entity_without_owner_not_saved(bool async)
     {
         using var context = new WeakHerosContext();
@@ -359,6 +376,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：没有所有者的拥有集合实体不能保存
     public async Task Attached_owned_collection_entity_without_owner_not_saved(bool async)
     {
         using var context = new WeakHerosContext();
@@ -430,6 +448,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：DetectChanges操作会被正确记录到日志中
     public void DetectChanges_is_logged()
     {
         Seed();
@@ -457,6 +476,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：属性变更会被正确记录到日志中，包括敏感数据日志
     public void Detect_property_change_is_logged(bool sensitive, bool callDetectChangesTwice)
     {
         Seed(sensitive);
@@ -504,6 +524,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：嵌套属性变更会被正确记录到日志中
     public void Detect_nested_property_change_is_logged(bool sensitive, bool callDetectChangesTwice)
     {
         var wocket = new Wocket
@@ -558,6 +579,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：已删除实体的属性变更不会被持续检测
     public void Property_changes_on_Deleted_entities_are_not_continually_detected(bool sensitive, bool callDetectChangesTwice)
     {
         Seed(sensitive);
@@ -599,6 +621,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：外键属性变更会被正确记录到日志中
     public void Detect_foreign_key_property_change_is_logged(bool sensitive, bool callDetectChangesTwice)
     {
         Seed(sensitive);
@@ -655,6 +678,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：集合变更会被正确记录到日志中
     public void Detect_collection_change_is_logged(bool sensitive, bool callDetectChangesTwice)
     {
         Seed(sensitive);
@@ -711,6 +735,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：跳过集合变更会被正确记录到日志中
     public void Detect_skip_collection_change_is_logged(bool sensitive, bool callDetectChangesTwice)
     {
         Seed(sensitive);
@@ -767,6 +792,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：引用变更会被正确记录到日志中
     public void Detect_reference_change_is_logged(bool sensitive, bool callDetectChangesTwice)
     {
         Seed(sensitive);
@@ -821,6 +847,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：从查询开始的实体跟踪会被正确记录到日志中
     public void Start_tracking_is_logged_from_query(bool sensitive)
     {
         Seed(sensitive);
@@ -843,6 +870,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：从附加开始的实体跟踪会被正确记录到日志中
     public void Start_tracking_is_logged_from_attach(bool sensitive)
     {
         using var context = sensitive ? new LikeAZooContextSensitive() : new LikeAZooContext();
@@ -863,6 +891,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：实体状态变更会被正确记录到日志中
     public void State_change_is_logged(bool sensitive)
     {
         Seed(sensitive);
@@ -894,6 +923,7 @@ public class ChangeTrackerTest
     [InlineData(true, false, true)]
     [InlineData(false, true, true)]
     [InlineData(true, true, true)]
+    // 验证：值生成操作会被正确记录到日志中，包括临时值和永久值
     public async Task Value_generation_is_logged(bool sensitive, bool async, bool temporary)
     {
         using var context = sensitive ? new LikeAZooContextSensitive() : new LikeAZooContext();
@@ -1001,6 +1031,7 @@ public class ChangeTrackerTest
     [InlineData(true, null, CascadeTiming.Immediate)]
     [InlineData(true, null, CascadeTiming.Never)]
     [InlineData(true, null, null)]
+    // 验证：级联删除操作会被正确记录到日志中，支持不同的级联时机
     public void Cascade_delete_is_logged(
         bool sensitive,
         CascadeTiming? cascadeDeleteTiming,
@@ -1120,6 +1151,7 @@ public class ChangeTrackerTest
     [InlineData(true, null, CascadeTiming.Immediate)]
     [InlineData(true, null, CascadeTiming.Never)]
     [InlineData(true, null, null)]
+    // 验证：级联删除孤儿实体操作会被正确记录到日志中
     public void Cascade_delete_orphan_is_logged(
         bool sensitive,
         CascadeTiming? cascadeDeleteTiming,
@@ -1211,6 +1243,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：SaveChanges操作会被正确记录到日志中
     public async Task SaveChanges_is_logged(bool async)
     {
         Seed();
@@ -1245,6 +1278,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：DbContext释放操作会被正确记录到日志中
     public void Context_Dispose_is_logged()
     {
         using (var context = new LikeAZooContext())
@@ -1262,6 +1296,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：从查询触发的实体状态变更事件能正确触发
     public void State_change_events_fire_from_query()
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1300,6 +1335,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：从附加操作触发的实体状态变更事件能正确触发
     public void State_change_events_fire_from_Attach()
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1332,6 +1368,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：从添加操作触发的实体状态变更事件能正确触发
     public void State_change_events_fire_from_Add()
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1364,6 +1401,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：从更新操作触发的实体状态变更事件能正确触发
     public void State_change_events_fire_from_Update()
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1396,6 +1434,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：已跟踪实体的状态变更事件能正确触发
     public void State_change_events_fire_for_tracked_state_changes()
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1474,6 +1513,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：保存变更时触发的实体状态变更事件能正确触发
     public void State_change_events_fire_when_saving_changes(bool callDetectChangesTwice)
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1527,6 +1567,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：属性修改标志导致状态变更时的事件能正确触发
     public void State_change_events_fire_when_property_modified_flags_cause_state_change()
     {
         var tracking = new List<EntityTrackingEventArgs>();
@@ -1569,6 +1610,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：实体状态变更事件仅限于当前上下文，不会影响其他上下文
     public void State_change_events_are_limited_to_the_current_context()
     {
         var tracking1 = new List<EntityTrackingEventArgs>();
@@ -1624,6 +1666,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：没有变更时DetectChanges事件能正确触发
     public void DetectChanges_events_fire_for_no_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1656,6 +1699,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：属性变更时DetectChanges事件能正确触发
     public void DetectChanges_events_fire_for_property_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1690,6 +1734,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：外键变更时DetectChanges事件能正确触发
     public void DetectChanges_events_fire_for_fk_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1724,6 +1769,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：引用导航属性变更时DetectChanges事件能正确触发
     public void DetectChanges_events_fire_for_reference_navigation_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1758,6 +1804,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：集合导航属性变更时DetectChanges事件能正确触发
     public void DetectChanges_events_fire_for_collection_navigation_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1792,6 +1839,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：跳过导航属性变更时DetectChanges事件能正确触发
     public void DetectChanges_events_fire_for_skip_navigation_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1826,6 +1874,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：没有变更时本地DetectChanges事件能正确触发
     public void Local_DetectChanges_events_fire_for_no_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1857,6 +1906,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：属性变更时本地DetectChanges事件能正确触发
     public void Local_DetectChanges_events_fire_for_property_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1889,6 +1939,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：外键变更时本地DetectChanges事件能正确触发
     public void Local_DetectChanges_events_fire_for_fk_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1921,6 +1972,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：引用导航属性变更时本地DetectChanges事件能正确触发
     public void Local_DetectChanges_events_fire_for_reference_navigation_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1954,6 +2006,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：集合导航属性变更时本地DetectChanges事件能正确触发
     public void Local_DetectChanges_events_fire_for_collection_navigation_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -1986,6 +2039,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：跳过导航属性变更时本地DetectChanges事件能正确触发
     public void Local_DetectChanges_events_fire_for_skip_navigation_change()
     {
         var detectingAll = new List<DetectChangesEventArgs>();
@@ -2018,6 +2072,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #26506
+    // 验证：DetectChanges事件可以用来检测所有属性是否已变更
     public void DetectChanges_event_can_be_used_to_know_when_all_properties_have_changed()
     {
         using var scope = _poolProvider.CreateScope();
@@ -2346,6 +2401,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：可以移除依赖的识别一对多关系实体
     public void Can_remove_dependent_identifying_one_to_many(bool saveEntities)
     {
         using var context = new EarlyLearningCenter();
@@ -2388,6 +2444,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #26827
+    // 验证：客户端级联的可选依赖实体设置为null时，不会被DetectChanges覆盖
     public void Setting_dependent_to_null_for_client_cascaded_optional_is_not_overwritten_by_DetectChanges()
     {
         using var context = new EarlyLearningCenter();
@@ -2410,6 +2467,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：无主键类型的负面情况处理
     public void Keyless_type_negative_cases()
     {
         using var context = new EarlyLearningCenter();
@@ -2445,6 +2503,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：可以获取所有跟踪的实体条目
     public void Can_get_all_entries()
     {
         using var context = new EarlyLearningCenter();
@@ -2457,6 +2516,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：可以获取指定类型的所有实体条目
     public void Can_get_all_entities_for_an_entity_of_a_given_type()
     {
         using var context = new EarlyLearningCenter();
@@ -2477,6 +2537,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：可以获取ChangeTracker关联的DbContext
     public void Can_get_Context()
     {
         using var context = new EarlyLearningCenter();
@@ -2488,6 +2549,7 @@ public class ChangeTrackerTest
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
+    // 验证：即使启用立即级联，DetectChanges也能重新设置父子关系
     public void DetectChanges_reparents_even_when_immediate_cascade_enabled(bool delayCascade, bool callDetectChangesTwice)
     {
         using var context = new EarlyLearningCenter();
@@ -2532,6 +2594,7 @@ public class ChangeTrackerTest
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
+    // 验证：主实体分离时，依赖实体的外键不会被置空
     public void Dependent_FKs_are_not_nulled_when_principal_is_detached(bool delayCascade, bool trackNewDependents)
     {
         using var context = new EarlyLearningCenter(new UpdatingIdentityResolutionInterceptor());
@@ -2670,6 +2733,7 @@ public class ChangeTrackerTest
     [InlineData(CascadeTiming.Never, false, true, false, true, true)]
     [InlineData(CascadeTiming.Never, true, false, true, true, true)]
     [InlineData(CascadeTiming.Never, false, true, true, true, true)]
+    // 验证：带级联的可选关系不会删除孤儿实体
     public void Optional_relationship_with_cascade_does_not_delete_orphans(
         CascadeTiming? orphanTiming,
         bool setProperty,
@@ -2833,6 +2897,7 @@ public class ChangeTrackerTest
     [InlineData(CascadeTiming.Never, false, true, false, true, true)]
     [InlineData(CascadeTiming.Never, true, false, true, true, true)]
     [InlineData(CascadeTiming.Never, false, true, true, true, true)]
+    // 验证：带级联的可选关系可以被强制删除孤儿实体
     public void Optional_relationship_with_cascade_can_be_forced_to_delete_orphans(
         CascadeTiming? orphanTiming,
         bool setProperty,
@@ -3018,6 +3083,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：添加派生的拥有实体会抛出异常
     public void Adding_derived_owned_throws(bool useAdd)
     {
         using var context = new EarlyLearningCenter();
@@ -3048,6 +3114,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：将派生的拥有实体移动到非派生引用会抛出异常
     public void Moving_derived_owned_to_non_derived_reference_throws()
     {
         using var context = new EarlyLearningCenter();
@@ -3065,6 +3132,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以先添加主实体，然后添加带键生成的识别依赖实体
     public void Can_add_principal_and_then_identifying_dependents_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3090,6 +3158,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以先添加识别依赖实体，然后添加带键生成的主实体
     public void Can_add_identifying_dependents_and_then_principal_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3116,6 +3185,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以交错添加识别依赖实体和主实体，带键生成
     public void Can_add_identifying_dependents_and_then_principal_interleaved_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3142,6 +3212,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以从中间开始添加识别依赖实体和主实体，带键生成
     public void Can_add_identifying_dependents_and_principal_starting_in_the_middle_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3168,6 +3239,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以从中间开始添加主实体和识别依赖实体，带键生成
     public void Can_add_principal_and_identifying_dependents_starting_in_the_middle_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3195,6 +3267,7 @@ public class ChangeTrackerTest
     [ConditionalTheory] // Issue #1207
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：可以添加识别依赖实体和主实体，带后导航修复和键生成
     public void Can_add_identifying_dependents_and_principal_with_post_nav_fixup_with_key_generation(bool callDetectChangesTwice)
     {
         using var context = new EarlyLearningCenter();
@@ -3238,6 +3311,7 @@ public class ChangeTrackerTest
     [ConditionalTheory] // Issue #1207
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：可以添加识别依赖实体和主实体，带反向后导航修复和键生成
     public void Can_add_identifying_dependents_and_principal_with_reverse_post_nav_fixup_with_key_generation(
         bool callDetectChangesTwice)
     {
@@ -3326,6 +3400,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以通过主实体添加识别一对多关系，带键生成
     public void Can_add_identifying_one_to_many_via_principal_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3353,6 +3428,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #1207
+    // 验证：可以通过依赖实体添加识别一对多关系，带键生成
     public void Can_add_identifying_one_to_many_via_dependents_with_key_generation()
     {
         using var context = new EarlyLearningCenter();
@@ -3442,6 +3518,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：Entries方法默认会调用DetectChanges
     public void Entries_calls_DetectChanges_by_default(bool useGenericOverload)
     {
         using var context = new EarlyLearningCenter();
@@ -3467,6 +3544,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：Entries方法的自动DetectChanges可以被关闭
     public void Auto_DetectChanges_for_Entries_can_be_switched_off(bool useGenericOverload)
     {
         using var context = new EarlyLearningCenter();
@@ -3494,6 +3572,7 @@ public class ChangeTrackerTest
     [ConditionalTheory]
     [InlineData(false)]
     [InlineData(true)]
+    // 验证：即使自动DetectChanges被关闭，显式调用DetectChanges仍然有效
     public void Explicitly_calling_DetectChanges_works_even_if_auto_DetectChanges_is_switched_off(bool callDetectChangesTwice)
     {
         using var context = new EarlyLearningCenter();
@@ -3517,6 +3596,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：使用未映射的派生类型实例时不会抛出异常
     public void Does_not_throw_when_instance_of_unmapped_derived_type_is_used()
     {
         using var context = new EarlyLearningCenter();
@@ -3526,6 +3606,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：隐藏属性不会包含在更新中，除非显式设置值
     public void Shadow_properties_are_not_included_in_update_unless_value_explicitly_set()
     {
         int id;
@@ -3585,6 +3666,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact]
+    // 验证：清除ChangeTracker会重置本地视图计数
     public void Clearing_change_tracker_resets_local_view_count()
     {
         using var context = new LikeAZooContext();
@@ -3598,6 +3680,7 @@ public class ChangeTrackerTest
     }
 
     [ConditionalFact] // Issue #26448
+    // 验证：稳定的生成值不会强制设置为Added状态
     public void Stable_generated_values_do_not_force_Added_state()
     {
         using var context = new EarlyLearningCenter();
@@ -3833,14 +3916,16 @@ public class ChangeTrackerTest
             modelBuilder.Entity<Sweet>().OwnsOne(
                 e => e.Dreams, b =>
                 {
-                    b.WithOwner(e => e.Sweet);
+                    b.WithOwner(e => e.Sweet);  // 反向导航属性
                     b.OwnsOne(e => e.Are);
                     b.OwnsOne(e => e.Made);
                     b.OwnsOne(e => e.OfThis);
                 });
 
+            // WhoAmI实体没有主键，通常用于查询视图或临时数据
             modelBuilder.Entity<WhoAmI>().HasNoKey();
 
+            // Category拥有多个(HasMany)Products，Product属于一个(WithOne)Category
             modelBuilder
                 .Entity<Category>().HasMany(e => e.Products).WithOne(e => e.Category);
 
@@ -3856,6 +3941,7 @@ public class ChangeTrackerTest
                 .Entity<Product>().HasOne(e => e.Details).WithOne(e => e.Product)
                 .HasForeignKey<ProductDetails>(e => e.Id);
 
+            // 多对多配置中间表，两个一对多关系形成多对多
             modelBuilder.Entity<OrderDetails>(
                 b =>
                 {
@@ -3872,9 +3958,9 @@ public class ChangeTrackerTest
                 {
                     b.HasOne(e => e.DependentNN)
                         .WithOne(e => e.PrincipalNN)
-                        .HasForeignKey<DependentNN>(e => e.Id);
+                        .HasForeignKey<DependentNN>(e => e.Id);     //一对一关系中的外键是DependentNN.Id,同时也是主键
 
-                    b.Property(e => e.Id).ValueGeneratedNever();
+                    b.Property(e => e.Id).ValueGeneratedNever();    // 不自动生成主键
                 });
 
             modelBuilder.Entity<DependentNN>().Property(e => e.Id).ValueGeneratedNever();
@@ -3886,7 +3972,7 @@ public class ChangeTrackerTest
                         .WithOne(e => e.PrincipalGG)
                         .HasForeignKey<DependentGG>(e => e.Id);
 
-                    b.Property(e => e.Id).ValueGeneratedOnAdd();
+                    b.Property(e => e.Id).ValueGeneratedOnAdd();    // 添加时自动生成主键
                 });
 
             modelBuilder.Entity<DependentGG>().Property(e => e.Id).ValueGeneratedOnAdd();
@@ -3901,6 +3987,7 @@ public class ChangeTrackerTest
                     b.Property(e => e.Id).ValueGeneratedNever();
                 });
 
+            // 使用自定义值生成器生成主键
             modelBuilder.Entity<DependentNG>().Property(e => e.Id).HasValueGenerator<DummyValueGenerator>();
 
             modelBuilder.Entity<PrincipalGN>(
@@ -3918,11 +4005,11 @@ public class ChangeTrackerTest
             modelBuilder.Entity<Buggy>(
                 entity =>
                 {
-                    entity.Property<int?>("BobbyId");
+                    entity.Property<int?>("BobbyId");   // 创建隐藏属性(Shadow Property)，实体类中不用定义
                     entity.HasOne<Bobby>()
                         .WithOne(p => p.Buggy)
                         .HasForeignKey<Buggy>("BobbyId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade);  // 级联删除
                 });
 
             modelBuilder.Entity<Stable>()

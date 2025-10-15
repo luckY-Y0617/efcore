@@ -41,9 +41,13 @@ public interface IReadOnlyTypeBase : IReadOnlyAnnotatable
     Type ClrType { get; }
 
     /// <summary>
+    ///     获取一个值，显示当前结构类型是否映射到其他结构类型也映射到的Type
     ///     Gets a value indicating whether this structural type is mapped to a <see cref="Type" /> that
     ///     other structural types are also mapped to.
     /// </summary>
+    /// <remarks>
+    ///     “共享CLR类型”指同一个 CLR 类型被多个实体类型定义所复用。
+    /// </remarks>
     bool HasSharedClrType { get; }
 
     /// <summary>
